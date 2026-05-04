@@ -1,0 +1,61 @@
+/**:
+  ros__parameters:
+
+    model:
+      checkpoint_path: ""       # required — set via launch argument or edit here
+      num_classes: 3
+      use_cuda: true
+      use_compile: false        # torch.compile: ~20% faster after JIT warmup
+
+    pointpillars:
+      voxel_size: [0.16, 0.16, 4.0]
+      point_cloud_range: [0.0, -39.68, -3.0, 69.12, 39.68, 1.0]
+      max_num_points: 32
+      max_voxels_train: 16000
+      max_voxels_test: 16000    # reduced from 40000 for 4 GB VRAM GPUs
+
+    postprocess:
+      score_threshold: 0.25
+      # Car scores high naturally; Pedestrian/Cyclist need a lower threshold
+      score_threshold_car: 0.45
+      score_threshold_pedestrian: 0.20
+      score_threshold_cyclist: 0.20
+      nms_threshold: 0.25
+      nms_pre: 200
+      max_detections: 100
+      pcd_limit_range: [-40.0, -40.0, -3.0, 70.4, 40.0, 0.0]
+
+    topics:
+      input_pointcloud: "/lidar/points"
+      output_detections: "/pointpillar/detections"
+      output_markers: "/pointpillar/markers"
+      output_bev_image: "/pointpillar/bev_debug"
+      output_scores: "/pointpillar/scores"
+
+    frames:
+      lidar_frame: "velodyne"
+      map_frame: "map"
+
+    preprocessing:
+      intensity_scale: 1.0      # set to 0.00392 if sensor returns 0-255 intensity
+      remove_nan_points: true
+      remove_close_points: true
+      min_distance: 1.0
+
+    smoother:
+      enabled: true
+      min_hits: 2               # frames before a track is published
+      max_misses: 3             # frames a track survives without a detection
+      iou_threshold: 0.15
+
+    classes:
+      - "Pedestrian"
+      - "Cyclist"
+      - "Car"
+
+    visualization:
+      marker_lifetime_sec: 0.8
+      bev_image_size: [496, 432]
+
+    performance:
+      log_inference_time: true
